@@ -8,5 +8,6 @@ public enum BloodType {
     AB_POS,
     AB_NEG,
     O_POS,
-    O_NEG
+    O_NEG,
+    UNKNOWN
 }
