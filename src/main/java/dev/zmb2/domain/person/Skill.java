@@ -1,10 +1,13 @@
 package dev.zmb2.domain.person;
 
+import dev.zmb2.domain.person.enums.SkillType;
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Embeddable
 @Getter
@@ -24,5 +27,14 @@ public class Skill {
             this.currentXp -= this.xpToNextLevel;
             this.xpToNextLevel += 50;
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Skill{" +
+                "level=" + level +
+                ", currentXp=" + currentXp +
+                ", xpToNextLevel=" + xpToNextLevel +
+                '}';
     }
 }

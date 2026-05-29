@@ -3,7 +3,7 @@ package dev.zmb2.service.person;
 import dev.zmb2.domain.person.Person;
 import dev.zmb2.repository.CountryCodeRepository;
 import dev.zmb2.repository.PersonRepository;
-import dev.zmb2.domain.person.NameProvider;
+import dev.zmb2.repository.NameProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,6 @@
-package dev.zmb2.domain.person;
+package dev.zmb2.repository;
 
+import dev.zmb2.domain.person.CountryCode;
 import dev.zmb2.domain.person.enums.GenderType;
 
 import java.util.List;

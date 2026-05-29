@@ -2,7 +2,6 @@ package dev.zmb2.repository;
 
 import dev.zmb2.config.DatabaseManager;
 import dev.zmb2.domain.person.CountryCode;
-import dev.zmb2.domain.person.NameProvider;
 import dev.zmb2.domain.person.enums.GenderType;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;

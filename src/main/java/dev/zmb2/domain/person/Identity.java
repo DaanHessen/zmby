@@ -1,13 +1,18 @@
 package dev.zmb2.domain.person;
 
+import dev.zmb2.config.GameTime;
+
 import dev.zmb2.domain.core.BaseEntity;
 import dev.zmb2.domain.person.enums.*;
 import dev.zmb2.domain.person.profiles.SkillsProfile;
+import dev.zmb2.repository.NameProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.Date;
 
 @Entity
 @Getter
@@ -16,6 +21,7 @@ public class Identity extends BaseEntity {
     private String firstname;
     private String middlename;
     private String surname;
+    private Date birthdate;
     private int age;
 
     @Embedded
@@ -59,6 +65,21 @@ public class Identity extends BaseEntity {
         }
     }
 
+    public Date generateBirthdate(int age, GameTime time, Random random) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(time.getYear(), time.getMonth() - 1, time.getDay(), time.getHour(), time.getMinute(), 0);
+
+        calendar.add(Calendar.YEAR, -age);
+
+        calendar.add(Calendar.DAY_OF_YEAR, -random.nextInt(365));
+
+        calendar.add(Calendar.HOUR_OF_DAY, -random.nextInt(24));
+        calendar.add(Calendar.MINUTE, -random.nextInt(60));
+        calendar.add(Calendar.SECOND, -random.nextInt(60));
+
+        return calendar.getTime();
+    }
+
     public GenderType generateGender(Random random) {
         return GenderType.values()[random.nextInt(GenderType.values().length)];
     }
@@ -75,6 +96,16 @@ public class Identity extends BaseEntity {
 
         // because NL is arguably the best country of the world (just my unbiased opinion)
         return new CountryCode("NL");
+    }
+
+    public List<HobbyType> getHobbies(Random random) {
+        int roll = random.nextInt(100);
+
+        if (roll < 1) { return generateHobbies(random.nextInt(3,8), random); }
+        else if (roll < 15) { return generateHobbies(random.nextInt(2,5), random); }
+        else if (roll < 30) { return generateHobbies(random.nextInt(1,4), random); }
+        else if (roll < 60) { return generateHobbies(random.nextInt(1,3), random); }
+        else { return generateHobbies(random.nextInt(1,3), random); }
     }
 
     public void generateName(Random random, NameProvider nameProvider) {
@@ -188,5 +219,13 @@ public class Identity extends BaseEntity {
                     professions.get(random.nextInt(professions.size()))
             );
         }
+    }
+
+    private List<HobbyType> generateHobbies(int count, Random random) {
+        List<HobbyType> hobbies = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            hobbies.add(HobbyType.values()[random.nextInt(HobbyType.values().length)]);
+        }
+        return hobbies;
     }
 }
