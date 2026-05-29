@@ -1,9 +1,6 @@
 package dev.zmb2.service.person;
 
-import dev.zmb2.domain.person.CountryCode;
-import dev.zmb2.domain.person.Identity;
-import dev.zmb2.domain.person.NameProvider;
-import dev.zmb2.domain.person.Person;
+import dev.zmb2.domain.person.*;
 import dev.zmb2.domain.person.anatomy.Body;
 import dev.zmb2.domain.person.anatomy.Brain;
 import dev.zmb2.domain.person.enums.BloodType;
@@ -68,6 +65,7 @@ public class PersonFactory {
         identity.setAge(age);
         identity.setGender(gender);
         identity.setNationality(nationality);
+        identity.generateBackgroundProfile(age, random);
         person.getIdentity().generateName(random, nameProvider);
 
         return identity;

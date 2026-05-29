@@ -7,10 +7,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 @Entity
 @Getter
@@ -30,8 +27,8 @@ public class Identity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private GenderType gender;
 
-    @Enumerated(EnumType.STRING)
-    private OccupationType occupation;
+    @Embedded
+    private BackgroundProfile backgroundProfile;
 
     @Embedded
     private SkillsProfile skills = new SkillsProfile();
@@ -119,5 +116,77 @@ public class Identity extends BaseEntity {
         }
     }
 
-    
+    public void generateBackgroundProfile(int age, Random random) {
+        if (age <= 12) {
+            this.backgroundProfile = new BackgroundProfile(
+                    EmploymentStatus.CHILD,
+                    Profession.NONE
+            );
+            return;
+        }
+
+        if (age <= 17) {
+            this.backgroundProfile = generateTeenBackground(age, random);
+            return;
+        }
+
+        if (age >= 67) {
+            this.backgroundProfile = generateElderlyBackground(random);
+            return;
+        }
+
+        this.backgroundProfile = generateAdultBackground(age, random);
+    }
+
+    private BackgroundProfile generateTeenBackground(int age, Random random) {
+        int roll = random.nextInt(100);
+        List<Profession> professions = Profession.getTeenProfessions(age);
+
+        if (roll < 50) {
+            return new BackgroundProfile(
+                    EmploymentStatus.STUDENT,
+                    Profession.NONE);
+        } else {
+            return new BackgroundProfile(
+                    EmploymentStatus.WORKING,
+                    professions.get(random.nextInt(professions.size()))
+            );
+        }
+
+    }
+
+    private BackgroundProfile generateAdultBackground(int age, Random random) {
+        int roll = random.nextInt(100);
+        List<Profession> professions = Profession.getWorkingProfessions(age);
+
+        if (roll < 15) {
+            return new BackgroundProfile(
+                    EmploymentStatus.UNEMPLOYED,
+                    professions.get(random.nextInt(professions.size()))
+            );
+        } else {
+            return new BackgroundProfile(
+                    EmploymentStatus.WORKING,
+                    professions.get(random.nextInt(professions.size()))
+            );
+        }
+    }
+
+
+    private BackgroundProfile generateElderlyBackground(Random random) {
+        int roll = random.nextInt(100);
+        List<Profession> professions = Profession.getElderlyProfessions();
+
+        if (roll < 10) {
+            return new BackgroundProfile(
+                    EmploymentStatus.WORKING,
+                    professions.get(random.nextInt(professions.size()))
+            );
+        } else {
+            return new BackgroundProfile(
+                    EmploymentStatus.RETIRED,
+                    professions.get(random.nextInt(professions.size()))
+            );
+        }
+    }
 }

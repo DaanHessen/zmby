@@ -3,7 +3,7 @@ package dev.zmb2.service.person;
 import dev.zmb2.domain.person.Person;
 import dev.zmb2.repository.CountryCodeRepository;
 import dev.zmb2.repository.PersonRepository;
-import net.datafaker.Faker;
+import dev.zmb2.domain.person.NameProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,8 +31,12 @@ public class PersonFactoryTest {
         Mockito.when(countryCodeRepository.getNationalityDistribution(Mockito.anyString()))
                .thenReturn(Map.of("NL", 0.7, "DE", 0.2, "BE", 0.1));
 
-        Faker faker = new Faker();
-        personFactory = new PersonFactory(personRepository, countryCodeRepository, faker);
+        NameProvider nameProvider = Mockito.mock(NameProvider.class);
+        Mockito.when(nameProvider.getFirstNames(Mockito.any(), Mockito.any())).thenReturn(List.of("John"));
+        Mockito.when(nameProvider.getMiddleNames(Mockito.any(), Mockito.any())).thenReturn(List.of("William"));
+        Mockito.when(nameProvider.getLastNames(Mockito.any())).thenReturn(List.of("Doe"));
+
+        personFactory = new PersonFactory(personRepository, countryCodeRepository, nameProvider);
     }
 
     @Test

@@ -22,6 +22,7 @@ public class Zmb2Application {
             String fullName = person.getIdentity().getFirstname() + (middle != null && !middle.isEmpty() ? " " + middle : "") + " " + person.getIdentity().getSurname();
             System.out.println("Name: " + fullName);
             System.out.println("Nationality: " + person.getIdentity().getNationality());
+            System.out.println("Background Profile: " + person.getIdentity().getBackgroundProfile());
             System.out.println("Age: " + person.getIdentity().getAge());
             System.out.println("Gender: " + person.getIdentity().getGender());
             System.out.println("Height: " + person.getBody().getHeightCm() + " cm");
