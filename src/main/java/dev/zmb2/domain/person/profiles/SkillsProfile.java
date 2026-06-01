@@ -3,7 +3,7 @@ package dev.zmb2.domain.person.profiles;
 import dev.zmb2.domain.person.Person;
 import dev.zmb2.domain.person.Skill;
 import dev.zmb2.domain.person.enums.SkillType;
-import dev.zmb2.domain.person.skills.ProfessionModifier;
+import dev.zmb2.domain.person.skills.IdentityModifier;
 import dev.zmb2.domain.person.skills.SkillModifier;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embeddable;
@@ -29,7 +29,7 @@ public class SkillsProfile {
 
     public void generateSkills(Person person) {
         List<SkillModifier> modifiers = new ArrayList<>();
-        modifiers.add(new ProfessionModifier());
+        modifiers.add(new IdentityModifier());
         
         for (SkillModifier modifier : modifiers) {
             modifier.apply(person, this.skills);

@@ -32,7 +32,9 @@ public class CountryCodeRepository {
             return distribution;
 
         } catch (Exception e) {
-            throw new RuntimeException("Can't find nationalities for country with countryCode: " + countryCode, e);
+            System.err.println("Warning: nationality_distribution table missing or error. Using 100% default distribution for " + countryCode);
+            distribution.put(countryCode, 1.0);
+            return distribution;
         }
     }
 }

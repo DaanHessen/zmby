@@ -36,7 +36,9 @@ public class PersonFactoryTest {
         Mockito.when(nameProvider.getMiddleNames(Mockito.any(), Mockito.any())).thenReturn(List.of("William"));
         Mockito.when(nameProvider.getLastNames(Mockito.any())).thenReturn(List.of("Doe"));
 
-        personFactory = new PersonFactory(personRepository, countryCodeRepository, nameProvider);
+        dev.zmb2.domain.person.generators.IdentityGenerator identityGenerator = new dev.zmb2.domain.person.generators.IdentityGenerator();
+
+        personFactory = new PersonFactory(personRepository, countryCodeRepository, nameProvider, identityGenerator);
     }
 
     @Test

@@ -1,7 +1,5 @@
 package dev.zmb2.config;
 
-// for SQLITE
-
 import org.springframework.context.annotation.Configuration;
 
 import java.sql.Connection;
@@ -10,12 +8,29 @@ import java.sql.SQLException;
 
 @Configuration
 public class DatabaseManager {
-    public Connection getConnection(String DB_URL) throws SQLException {
-        try {
-            Class.forName("org.sqlite.JDBC");
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("SQLite JDBC Driver not found on classpath", e);
+
+    public Connection getConnection(String dbUrl) throws SQLException {
+        return getConnection(dbUrl, null, null);
+    }
+
+    public Connection getConnection(String dbUrl, String user, String password) throws SQLException {
+        if (dbUrl.startsWith("jdbc:sqlite:")) {
+            try {
+                Class.forName("org.sqlite.JDBC");
+            } catch (ClassNotFoundException e) {
+                throw new SQLException("SQLite JDBC Driver not found on classpath", e);
+            }
+        } else if (dbUrl.startsWith("jdbc:postgresql:")) {
+            try {
+                Class.forName("org.postgresql.Driver");
+            } catch (ClassNotFoundException e) {
+                throw new SQLException("PostgreSQL JDBC Driver not found on classpath", e);
+            }
         }
-        return DriverManager.getConnection(DB_URL);
+
+        if (user != null && password != null) {
+            return DriverManager.getConnection(dbUrl, user, password);
+        }
+        return DriverManager.getConnection(dbUrl);
     }
 }
