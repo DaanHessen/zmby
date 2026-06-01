@@ -10,12 +10,7 @@ import java.util.Random;
 
 public class IdentityModifier implements SkillModifier {
     @Override
-    public void apply(Person person, Map<SkillType, Skill> currentSkills) {
-        Profession profession = person.getIdentity().getBackgroundProfile().getProfession();
-        int age = person.getIdentity().getAge();
-        int height = person.getBody().getHeightCm();
-        double weight = person.getBody().getWeightKg();
-
+    public void apply(Map<SkillType, Skill> currentSkills, Profession profession, int age, int height, double weight) {
         double ageMultiplier = age < 20 ? 0.8 : (age < 40 ? 1.0 : (age < 60 ? 1.2 : 1.1));
         
         double heightMultiplier = height > 180 ? 1.1 : (height < 160 ? 0.9 : 1.0);

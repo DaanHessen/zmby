@@ -4,10 +4,10 @@ import dev.zmb2.config.GameTime;
 import dev.zmb2.domain.person.*;
 import dev.zmb2.domain.person.anatomy.Body;
 import dev.zmb2.domain.person.anatomy.Brain;
-import dev.zmb2.domain.person.enums.BloodType;
-import dev.zmb2.domain.person.enums.GenderType;
-import dev.zmb2.domain.person.enums.HobbyType;
+import dev.zmb2.domain.person.enums.*;
 import dev.zmb2.domain.person.generators.BodyGenerator;
+import dev.zmb2.domain.person.generators.SkillsGenerator;
+import dev.zmb2.domain.person.profiles.SkillsProfile;
 import dev.zmb2.repository.CountryCodeRepository;
 import dev.zmb2.repository.NameProvider;
 import dev.zmb2.repository.PersonRepository;
@@ -32,6 +32,7 @@ public class PersonFactory {
     private final NameProvider nameProvider;
     private final IdentityGenerator identityGenerator;
     private final BodyGenerator bodyGenerator;
+    private final SkillsGenerator skillsGenerator;
     private final GameTime gameTime = new GameTime();
     private final Random random = new Random();
 
@@ -39,17 +40,25 @@ public class PersonFactory {
     public Person createPerson() {
         Person person = new Person();
         int age = identityGenerator.generateAge(random);
-
+        GenderType gender = identityGenerator.generateGender(random);
         List<HobbyType> hobbies = identityGenerator.getHobbies(random);
 
-        GenderType gender = identityGenerator.generateGender(random);
-
-        person.setBody(generateBody(person, age, gender));
-        person.setIdentity(generateIdentity(person, age, gender));
+        Body body = generateBody(person, age, gender);
+        Identity identity = generateIdentity(person, age, gender);
+        person.setBody(body);
+        person.setIdentity(identity);
         person.setBrain(generateBrain(person));
-        person.getIdentity().getSkills().generateSkills(person);
-        person.getIdentity().setHobbies(hobbies);
-        person.getIdentity().setBirthdate(identityGenerator.generateBirthdate(age, gameTime, random));
+
+        Profession prof = identity.getBackgroundProfile().getProfession();
+        int height = body.getHeightCm();
+        double weight = body.getWeightKg();
+
+        SkillsProfile skills = skillsGenerator.generateSkills(prof, age, height, weight);
+
+        identity.setHobbies(hobbies);
+        identity.setBirthdate(identityGenerator.generateBirthdate(age, gameTime, random));
+        identity.setSkills(skills);
+
         return personRepository.save(person);
     }
 
@@ -88,3 +97,4 @@ public class PersonFactory {
         return identity;
     }
 }
+

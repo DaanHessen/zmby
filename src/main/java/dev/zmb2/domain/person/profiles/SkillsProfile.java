@@ -27,15 +27,6 @@ public class SkillsProfile {
         skills.get(type).addXp(amount);
     }
 
-    public void generateSkills(Person person) {
-        List<SkillModifier> modifiers = new ArrayList<>();
-        modifiers.add(new IdentityModifier());
-        
-        for (SkillModifier modifier : modifiers) {
-            modifier.apply(person, this.skills);
-        }
-    }
-
     @Override
     public String toString() {
         return "SkillsProfile{" +
