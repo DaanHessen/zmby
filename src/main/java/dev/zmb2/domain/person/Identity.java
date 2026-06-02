@@ -7,8 +7,10 @@ import dev.zmb2.domain.person.enums.*;
 import dev.zmb2.domain.person.profiles.SkillsProfile;
 import dev.zmb2.repository.NameProvider;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AccessLevel;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -16,7 +18,7 @@ import java.util.Date;
 
 @Entity
 @Getter
-@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Identity extends BaseEntity {
     private String firstname;
     private String middlename;
@@ -25,7 +27,7 @@ public class Identity extends BaseEntity {
     private int age;
 
     @Embedded
-    private CountryCode nationality;
+    private Nationality nationality;
 
 //    private UUID fatherId;
 //    private UUID motherId;
@@ -48,4 +50,20 @@ public class Identity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @CollectionTable(name = "identity_hobbies", joinColumns = @JoinColumn(name = "identity_id"))
     private List<HobbyType> hobbies = new ArrayList<>();
+
+    public Identity(String firstname, String middlename, String surname, Date birthdate, int age, Nationality nationality, GenderType gender, BackgroundProfile backgroundProfile, List<HobbyType> hobbies) {
+        this.firstname = firstname;
+        this.middlename = middlename;
+        this.surname = surname;
+        this.birthdate = birthdate;
+        this.age = age;
+        this.nationality = nationality;
+        this.gender = gender;
+        this.backgroundProfile = backgroundProfile;
+        this.hobbies = hobbies;
+    }
+
+    public void assignSkills(SkillsProfile skills) {
+        this.skills = skills;
+    }
 }

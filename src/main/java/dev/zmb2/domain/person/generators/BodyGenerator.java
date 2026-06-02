@@ -1,8 +1,12 @@
 package dev.zmb2.domain.person.generators;
 
+import dev.zmb2.domain.person.CountryCode;
 import dev.zmb2.domain.person.enums.BloodType;
 import dev.zmb2.domain.person.enums.GenderType;
+import dev.zmb2.domain.person.anatomy.Body;
+import dev.zmb2.domain.world.CountryDemographics;
 import lombok.extern.slf4j.Slf4j;
+import net.datafaker.providers.base.Gender;
 import org.springframework.stereotype.Service;
 
 import java.util.Random;
@@ -10,11 +14,31 @@ import java.util.Random;
 @Service
 @Slf4j
 public class BodyGenerator {
+    public static final double BASE_AVERAGE_HEIGHT_CM_MALE = 176.0;
+    public static final double BASE_AVERAGE_HEIGHT_CM_FEMALE = 164.0;
+    public static final double BASE_AVERAGE_WEIGHT_KG_MALE = 77.4;
+    public static final double BASE_AVERAGE_WEIGHT_KG_FEMALE = 67.2;
+
     private final Random random = new Random();
 
-    public int generateHeight(int age, GenderType gender, Random random) {
+    public Body generate(int age, GenderType gender, CountryDemographics demographics) {
+        int height = generateHeight(age, gender, random, demographics);
+        double weight = generateWeight(age, height, gender, random, demographics);
+        BloodType bloodType = generateBloodType(random);
+        return new Body(height, weight, bloodType);
+    }
+
+    private int generateHeight(int age, GenderType gender, Random random, CountryDemographics demographics) {
         int min;
         int max;
+
+        double scaleFactor;
+
+        if (gender == GenderType.MALE) {
+            scaleFactor = demographics.getAverageHeightCmMale() / BASE_AVERAGE_HEIGHT_CM_MALE;
+        } else {
+            scaleFactor = demographics.getAverageHeightCmFemale() / BASE_AVERAGE_HEIGHT_CM_FEMALE;
+        }
 
         switch (age) {
             case 0 -> { min = 45; max = 55; }
@@ -66,13 +90,24 @@ public class BodyGenerator {
             }
         }
 
+        min = (int) Math.round(min * scaleFactor);
+        max = (int) Math.round(max * scaleFactor);
+
         return random.nextInt(max - min + 1) + min;
     }
 
-    public double generateWeight(int age, int heightCm, Random random) {
+    private double generateWeight(int age, int heightCm, GenderType gender, Random random, CountryDemographics demographics) {
         double min;
         double max;
         double bmi;
+
+        double scaleFactor;
+
+        if (gender == GenderType.MALE) {
+            scaleFactor = demographics.getAverageWeightKgMale() / BASE_AVERAGE_WEIGHT_KG_MALE;
+        } else {
+            scaleFactor = demographics.getAverageWeightKgFemale() / BASE_AVERAGE_WEIGHT_KG_FEMALE;
+        }
 
         if (age >= 18) {
             bmi = 25.0 + (random.nextGaussian() * 3.5);
@@ -105,6 +140,9 @@ public class BodyGenerator {
                 }
             }
 
+            min = min * scaleFactor;
+            max = max * scaleFactor;
+
             bmi = random.nextDouble(min, max);
         }
 
@@ -112,7 +150,7 @@ public class BodyGenerator {
         return Math.round(weight * 10.0) / 10.0;
     }
 
-    public BloodType generateBloodType(Random random) {
+    private BloodType generateBloodType(Random random) {
         int roll = random.nextInt(0, 100);
 
         if (roll < 38) { return BloodType.O_POS; }

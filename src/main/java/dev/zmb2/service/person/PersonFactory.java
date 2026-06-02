@@ -8,9 +8,8 @@ import dev.zmb2.domain.person.enums.*;
 import dev.zmb2.domain.person.generators.BodyGenerator;
 import dev.zmb2.domain.person.generators.SkillsGenerator;
 import dev.zmb2.domain.person.profiles.SkillsProfile;
-import dev.zmb2.repository.CountryCodeRepository;
-import dev.zmb2.repository.NameProvider;
-import dev.zmb2.repository.PersonRepository;
+import dev.zmb2.domain.world.CountryDemographics;
+import dev.zmb2.repository.*;
 import dev.zmb2.domain.person.generators.IdentityGenerator;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -30,71 +29,34 @@ public class PersonFactory {
     private final PersonRepository personRepository;
     private final CountryCodeRepository countryCodeRepository;
     private final NameProvider nameProvider;
+    private final NationalityProvider nationalityProvider;
     private final IdentityGenerator identityGenerator;
     private final BodyGenerator bodyGenerator;
     private final SkillsGenerator skillsGenerator;
+    private final CountryDemographicsRepository countryDemographicsRepository;
     private final GameTime gameTime = new GameTime();
     private final Random random = new Random();
 
+    public static final String DEFAULT_COUNTRY_CODE = "NL";
+
     @Transactional
     public Person createPerson() {
-        Person person = new Person();
-        int age = identityGenerator.generateAge(random);
         GenderType gender = identityGenerator.generateGender(random);
-        List<HobbyType> hobbies = identityGenerator.getHobbies(random);
 
-        Body body = generateBody(person, age, gender);
-        Identity identity = generateIdentity(person, age, gender);
-        person.setBody(body);
-        person.setIdentity(identity);
-        person.setBrain(generateBrain(person));
+        CountryDemographics demographics = countryDemographicsRepository.getCountryDemographics(DEFAULT_COUNTRY_CODE);
 
-        Profession prof = identity.getBackgroundProfile().getProfession();
-        int height = body.getHeightCm();
-        double weight = body.getWeightKg();
+        int age = identityGenerator.generateAge(random, demographics, gender);
 
-        SkillsProfile skills = skillsGenerator.generateSkills(prof, age, height, weight);
+        Body body = bodyGenerator.generate(age, gender, demographics);
+        Identity identity = identityGenerator.generate(age, gender, nationalityProvider, nameProvider, gameTime);
+        Brain brain = new Brain();
 
-        identity.setHobbies(hobbies);
-        identity.setBirthdate(identityGenerator.generateBirthdate(age, gameTime, random));
-        identity.setSkills(skills);
+        SkillsProfile skills = skillsGenerator.generateSkills(identity, body, brain);
+        identity.assignSkills(skills);
+
+        Person person = new Person(identity, body, brain);
 
         return personRepository.save(person);
-    }
-
-    private Brain generateBrain(Person person) {
-        // TODO: make smart brain smart brain not dumb
-        return person.getBrain();
-    }
-
-    private Body generateBody(Person person, int age, GenderType gender) {
-        int height = bodyGenerator.generateHeight(age, gender, random);
-        double weight = bodyGenerator.generateWeight(age, height, random);
-        BloodType bloodType = bodyGenerator.generateBloodType(random);
-
-        Body body = person.getBody();
-        body.setHeightCm(height);
-        body.setWeightKg(weight);
-        body.setBloodType(bloodType);
-
-        return body;
-    }
-
-    private Identity generateIdentity(Person person, int age, GenderType gender) {
-        // hardcoded to NL until I make world layer
-        Map<String, Double> nationalities = countryCodeRepository.getNationalityDistribution("NL");
-
-        CountryCode nationality = identityGenerator.generateNationality(random, nationalities);
-
-        Identity identity = person.getIdentity();
-        identity.setAge(age);
-        identity.setGender(gender);
-        identity.setNationality(nationality);
-        identity.setBirthdate(identityGenerator.generateBirthdate(age, gameTime, random));
-        identity.setBackgroundProfile(identityGenerator.generateBackgroundProfile(age, random));
-        identityGenerator.generateName(random, nameProvider, person);
-
-        return identity;
     }
 }
 

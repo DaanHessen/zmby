@@ -1,7 +1,10 @@
 package dev.zmb2.domain.person.generators;
 
+import dev.zmb2.domain.person.Identity;
 import dev.zmb2.domain.person.Person;
 import dev.zmb2.domain.person.Skill;
+import dev.zmb2.domain.person.anatomy.Body;
+import dev.zmb2.domain.person.anatomy.Brain;
 import dev.zmb2.domain.person.enums.Profession;
 import dev.zmb2.domain.person.enums.SkillType;
 import dev.zmb2.domain.person.profiles.SkillsProfile;
@@ -18,8 +21,8 @@ import java.util.Map;
 @Service
 @Slf4j
 public class SkillsGenerator {
-    public SkillsProfile generateSkills(Profession profession, int age, int height, double weight) {
-        Map<SkillType, Skill> skills = new HashMap<>();
+    public SkillsProfile generateSkills(Identity identity, Body body, Brain brain) {
+        Map<SkillType, Skill> skills = new HashMap<>();;
 
         List<SkillModifier> modifiers = new ArrayList<>();
         modifiers.add(
@@ -27,7 +30,7 @@ public class SkillsGenerator {
         );
 
         for (SkillModifier modifier : modifiers) {
-            modifier.apply(skills, profession, age, height, weight);
+            modifier.apply(skills, identity, body, brain);
         }
 
         SkillsProfile profile = new SkillsProfile();

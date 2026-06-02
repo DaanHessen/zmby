@@ -8,8 +8,8 @@ import dev.zmb2.domain.person.profiles.HealthProfile;
 import dev.zmb2.domain.person.profiles.StatsProfile;
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AccessLevel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Random;
 
 @Entity
 @Getter
-@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Body extends BaseEntity {
     private int heightCm;
     private double weightKg;
@@ -40,4 +40,10 @@ public class Body extends BaseEntity {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "body_id")
     private List<Wound> wounds = new ArrayList<>();
+
+    public Body(int heightCm, double weightKg, BloodType bloodType) {
+        this.heightCm = heightCm;
+        this.weightKg = weightKg;
+        this.bloodType = bloodType;
+    }
 }

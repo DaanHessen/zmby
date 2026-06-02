@@ -5,8 +5,6 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class CountryCode {
-
-    @Column(name = "nationality_code", length = 2, nullable = false)
     private String value;
 
     protected CountryCode() {

@@ -7,19 +7,20 @@ import dev.zmb2.domain.person.anatomy.ImmuneSystem;
 import dev.zmb2.domain.person.anatomy.NervousSystem;
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AccessLevel;
 
 @Entity
 @Getter
-@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Person extends BaseEntity {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "brain_id")
-    private Brain brain = new Brain();
+    private Brain brain;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "body_id")
-    private Body body = new Body();
+    private Body body;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "nervous_system_id")
@@ -31,5 +32,11 @@ public class Person extends BaseEntity {
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "identity_id")
-    private Identity identity = new Identity();
+    private Identity identity;
+
+    public Person(Identity identity, Body body, Brain brain) {
+        this.identity = identity;
+        this.body = body;
+        this.brain = brain;
+    }
 }
